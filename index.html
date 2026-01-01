@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jaanu's Birthday</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Scene 1: Darkness & Lamp -->
+    <section id="scene-lamp" class="scene active">
+        <div class="lamp-container">
+            <div class="wire"></div>
+            <div class="fixture">
+                <div class="bulb"></div>
+            </div>
+            <div class="shade"></div>
+        </div>
+        <div class="pull-string-container" id="pull-string">
+            <div class="string"></div>
+            <div class="handle"></div>
+        </div>
+        <div class="light-beam"></div>
+        <div class="instruction-hint">Pull to illuminate</div>
+    </section>
+
+    <!-- Scene 2: Vintage Login -->
+    <section id="scene-login" class="scene hidden">
+        <div class="vintage-paper">
+            <div class="login-decoration top-left"></div>
+            <div class="login-decoration bottom-right"></div>
+            <h1 class="vintage-title">Authentication</h1>
+            <p class="vintage-subtitle">A gate for the precious one</p>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">"The username is your beautiful name that kept by your man. All the variables
+                        in small letters."</label>
+                    <input type="text" id="username" autocomplete="off" placeholder="...">
+                </div>
+                <div class="form-group">
+                    <label for="password">"The password is the date your man fell for you after seeing you in the saree.
+                        Format: dd/mm/yyyy"</label>
+                    <input type="password" id="password" placeholder="dd/mm/yyyy">
+                </div>
+                <div class="error-msg" id="login-error">The stars do not align... try again.</div>
+                <button type="submit" class="vintage-btn">Unlock</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Global Canvas for particles (Confetti, Fireworks, Butterflies) -->
+    <canvas id="effects-canvas"></canvas>
+
+    <!-- Scene 3: Home / Timer -->
+    <section id="scene-home" class="scene hidden">
+        <div class="timer-container">
+            <h2>Time since I found my universe</h2>
+            <div id="relationship-timer" class="timer-grid">
+                <!-- Javascript will populate this -->
+            </div>
+        </div>
+        <div class="treasure-hunt-text">
+            <p>There are few surprises hidden in this website Cutie Pie !!!</p>
+            <p>Don’t try to guess because it is impossible to find</p>
+            <p>so you start to reveal and see the surprises</p>
+        </div>
+
+        <!-- Surprise 1 Container -->
+        <div class="surprise-container" id="surprise-1-container">
+            <div class="gift-box" id="gift-box-1">
+                <div class="lid"></div>
+                <div class="box-body">
+                    <span>Surprise - 1</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Surprise Overlay Container -->
+    <div id="overlay-container" class="hidden">
+        <!-- Content injected dynamically or hidden sections revealed -->
+
+        <!-- Surprise 1 Content: Cake -->
+        <div id="content-cake" class="overlay-content hidden">
+            <h1 class="neon-text">Happy Birthday Gorgeous</h1>
+            <div class="cake-visual">
+                <div class="plate"></div>
+                <div class="layer layer-bottom"></div>
+                <div class="layer layer-middle"></div>
+                <div class="layer layer-top"></div>
+                <div class="icing"></div>
+                <div class="candles">
+                    <div class="candle">
+                        <div class="flame"></div>
+                    </div>
+                    <div class="candle">
+                        <div class="flame"></div>
+                    </div>
+                    <div class="candle">
+                        <div class="flame"></div>
+                    </div>
+                </div>
+            </div>
+            <button id="btn-cut-cake" class="modern-btn">Can we cut the cake?</button>
+        </div>
+
+        <div id="content-surprise-2-trigger" class="overlay-content hidden">
+            <button id="btn-trigger-surprise-2" class="modern-btn">Surprise – 2</button>
+        </div>
+
+        <!-- Surprise 2: Letter -->
+        <div id="content-letter" class="overlay-content hidden">
+            <div class="envelope-wrapper" id="envelope-trigger">
+                <div class="envelope">
+                    <div class="front">
+                        <div class="address">
+                            <p>From – உன் கள்வன்</p>
+                            <p>To – நிவா</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="letter-text">
+                        <!-- Long letter content injected via JS or static here -->
+                    </div>
+                </div>
+            </div>
+            <!-- Interaction handled via envelope click -->
+        </div>
+
+        <!-- Surprise 3: MCQs -->
+        <div id="content-mcq" class="overlay-content hidden">
+            <div class="mcq-box">
+                <p class="mcq-instruction">"Prove – I LOVE YOU all the 365 days in the year.<br>You’re going to prove
+                    this theorem by solving a few problems."</p>
+                <div id="mcq-current-question">
+                    <!-- Questions injected here -->
+                </div>
+                <div id="theorem-success" class="hidden">
+                    <p class="theorem-text">
+                        “From all these 4 problems it is proved that<br>
+                        I LOVE YOU all the 365 days in the year.<br>
+                        Hence the theorem is over and the proof is complete.”
+                    </p>
+                    <button id="btn-surprise-4" class="modern-btn">Surprise – 4</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Surprise 4: Finale -->
+        <div id="content-finale" class="overlay-content hidden">
+            <div class="final-gift-box" id="final-gift-trigger">
+                <div class="ribbon"></div>
+                <div class="box"></div>
+                <div class="instruction">Pull ribbon</div>
+            </div>
+            <div id="final-message" class="hidden">
+                <h1 class="grand-title">Once again wish you Happy Birthday my partner…!!!</h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio (Optional, browser policy might block autoplay, but good to have prepared) -->
+    <!-- <audio id="bg-music" loop> ... </audio> -->
+
+    <canvas id="effects-canvas"></canvas>
+    <script src="script.js"></script>
+</body>
+
+</html>
