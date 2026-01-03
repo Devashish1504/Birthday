@@ -895,28 +895,25 @@ body {
 /* Expanded state where letter becomes scrollable viewport */
 /* Expanded state where letter becomes scrollable viewport */
 .envelope-wrapper.expanded {
-    position: fixed;
-    top: 5vh;
-    left: 5vw;
-    width: 90vw;
-    height: 90vh;
-    margin: 0;
-    transform: none;
-    /* Remove translate */
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 90vw !important;
+    height: 80vh !important;
+    margin: 0 !important;
+    transform: translate(-50%, -50%) !important;
     cursor: default;
     z-index: 2005;
     background: transparent;
     max-width: none;
-    /* Allow full width on mobile */
+    transition: none !important;
+    /* Prevent interaction with base class transition */
 }
 
 @media (min-width: 768px) {
     .envelope-wrapper.expanded {
-        top: 10vh;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 600px;
-        height: 80vh;
+        width: 600px !important;
+        /* Keep height and positioning from base rule */
     }
 }
 
@@ -934,6 +931,8 @@ body {
     /* Fill the fixed wrapper */
     top: 0;
     left: 0;
+    transform: none;
+    /* Reset transform from base .card class */
     width: 100%;
     height: 100%;
     overflow-y: auto;
@@ -1091,6 +1090,14 @@ body {
         0 0 120px rgba(255, 215, 0, 0.4);
 }
 
+.final-gift-box.opened {
+    transform: scale(0) !important;
+    opacity: 0;
+    pointer-events: none;
+    animation: none !important;
+    transition: all 0.5s ease-in;
+}
+
 @keyframes floatGift {
 
     0%,
@@ -1225,36 +1232,4 @@ body {
     height: 100%;
     z-index: 2000;
     pointer-events: none;
-}
-
-/* =========================
-   FIX: CENTER LETTER PROPERLY
-   ========================= */
-
-/* Ensure overlay content is always centered */
-#overlay-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Center Surprise-2 letter container */
-#content-letter {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-}
-
-/* Remove bottom pushing */
-.envelope-wrapper {
-    margin: 0 !important;
-}
-
-/* Expanded letter should stay centered */
-.envelope-wrapper.expanded {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
 }

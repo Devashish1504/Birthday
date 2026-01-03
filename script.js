@@ -286,9 +286,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         // Show Surprise 2 Trigger Button
                         showOverlay('content-surprise-2-trigger');
                     } else {
-                        fireConfetti();
+                        fireChocolateShower();
                     }
-                }, 200);
+                }, 100); // Faster checks for smoother stream
 
             }, 500);
         });
@@ -415,7 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.checkAnswer = function (btn, value) {
         if (value === '143') {
             btn.classList.add('correct');
-            fireButterflies();
+            fireGodLevelHearts();
             setTimeout(() => {
                 currentStep++;
                 renderQuestions();
@@ -437,7 +437,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const finalGift = document.getElementById('final-gift-trigger');
     if (finalGift) {
         finalGift.addEventListener('click', () => {
-            finalGift.style.transform = "scale(0)";
+            finalGift.classList.add('opened');
+
+            // Immediate burst to remove delay
+            fireHearts();
+            fireHearts(); // Double burst for impact
 
             // 15 seconds of Hearts
             let duration = 15000;
@@ -451,7 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     fireHearts();
                 }
-            }, 300);
+            }, 150);
         });
     }
 
@@ -468,8 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resizeCanvas();
     }
 
-    let particles = [];
-    let isAnimating = false;
+    // particles and isAnimating are defined in the Optimized Particle System section below
 
     function fireConfetti() {
         if (!ctx) return;
@@ -491,93 +494,51 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function fireButterflies() {
-        if (!ctx) return;
-        for (let i = 0; i < 15; i++) {
-            particles.push({
-                x: Math.random() * window.innerWidth,
-                y: window.innerHeight + 50,
-                vx: (Math.random() - 0.5) * 5,
-                vy: -Math.random() * 5 - 2,
-                color: `hsl(${Math.random() * 360}, 70%, 70%)`,
-                size: 20,
-                life: 3.0,
-                type: 'butterfly'
-            });
-        }
-        if (!isAnimating) {
-            isAnimating = true;
-            animateParticles();
-        }
-    }
+    // === OPTIMIZED PARTICLE SYSTEM ===
+    const ParticleCache = {
+        canvases: {},
+        get(type, color, size) {
+            // Round size to nearest 5 to limit cache entries, minimum 5
+            const rSize = Math.max(5, Math.round(size / 5) * 5);
+            const key = `${type}-${color}-${rSize}`;
 
-    function fireHearts() {
-        if (!ctx) return;
-        for (let i = 0; i < 30; i++) {
-            particles.push({
-                x: window.innerWidth / 2 + (Math.random() - 0.5) * 100,
-                y: window.innerHeight - 50,
-                vx: (Math.random() - 0.5) * 15,
-                vy: -Math.random() * 15 - 5,
-                color: `hsl(${Math.random() * 60 + 330}, 100%, 60%)`, // Pinks/Reds
-                size: Math.random() * 20 + 10,
-                life: 2.0,
-                type: 'heart'
-            });
-        }
-        if (!isAnimating) {
-            isAnimating = true;
-            animateParticles();
-        }
-    }
+            if (this.canvases[key]) return this.canvases[key];
 
-    function animateParticles() {
-        if (!ctx) return;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const pCanvas = document.createElement('canvas');
+            // Size needs to accommodate the shape. 
+            // Heart is roughly size*2 wide/high.
+            const dim = rSize * 3;
+            pCanvas.width = dim;
+            pCanvas.height = dim;
+            const pCtx = pCanvas.getContext('2d');
 
-        let alive = false;
-        particles.forEach((p, i) => {
-            p.life -= 0.01;
-            if (p.life > 0) {
-                alive = true;
-                p.x += p.vx;
-                p.y += p.vy;
+            // Draw centered
+            pCtx.translate(dim / 2, dim / 2);
+            pCtx.fillStyle = color;
 
-                ctx.globalAlpha = p.life < 0 ? 0 : p.life;
-                ctx.fillStyle = p.color;
-
-                if (p.type === 'butterfly') {
-                    p.x += Math.sin(Date.now() / 100) * 2;
-                    ctx.beginPath();
-                    // Simple wing shape
-                    ctx.ellipse(p.x - 5, p.y, p.size / 2, p.size / 3, 0.5, 0, Math.PI * 2);
-                    ctx.ellipse(p.x + 5, p.y, p.size / 2, p.size / 3, -0.5, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (p.type === 'heart') {
-                    drawHeart(ctx, p.x, p.y, p.size);
-                    p.vy += 0.2;
-                    p.vy *= 0.95;
-                } else {
-                    // Confetti
-                    p.vy += 0.5;
-                    ctx.fillRect(p.x, p.y, p.size, p.size);
-                }
-            } else {
-                particles.splice(i, 1);
+            if (type === 'heart') {
+                drawHeartPath(pCtx, 0, 0, rSize);
+            } else if (type === 'butterfly') {
+                // Butterfly shape
+                pCtx.beginPath();
+                pCtx.ellipse(-5, 0, rSize / 2, rSize / 3, 0.5, 0, Math.PI * 2);
+                pCtx.ellipse(5, 0, rSize / 2, rSize / 3, -0.5, 0, Math.PI * 2);
+                pCtx.fill();
+            } else if (type === 'sparkle' || type === 'candy') {
+                pCtx.beginPath();
+                pCtx.arc(0, 0, rSize / 2, 0, Math.PI * 2);
+                pCtx.fill();
+            } else if (type === 'bar') {
+                // Rectangular Chocolate Bar
+                pCtx.fillRect(-rSize / 2, -rSize / 4, rSize, rSize / 2);
             }
-        });
 
-        if (alive) {
-            requestAnimationFrame(animateParticles);
-        } else {
-            isAnimating = false;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            this.canvases[key] = pCanvas;
+            return pCanvas;
         }
-    }
+    };
 
-    function drawHeart(ctx, x, y, size) {
-        ctx.save();
-        ctx.translate(x, y);
+    function drawHeartPath(ctx, x, y, size) {
         ctx.beginPath();
         let topCurveHeight = size * 0.3;
         ctx.moveTo(0, topCurveHeight);
@@ -587,6 +548,157 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
         ctx.closePath();
         ctx.fill();
-        ctx.restore();
+    }
+
+    let particles = [];
+    let isAnimating = false;
+
+    // Surprise 1: Chocolate Shower (God Level)
+    function fireChocolateShower() {
+        if (!ctx) return;
+
+        // Batch creation: Mix of Chocolate Bars and Colorful Candies (gems)
+        for (let i = 0; i < 40; i++) {
+            const isBar = Math.random() > 0.5;
+            let color, type, size;
+
+            if (isBar) {
+                // Chocolate Bars (Dark, Milk, White)
+                const browns = ['#3e2723', '#5d4037', '#795548', '#8d6e63', '#a1887f', '#d7ccc8'];
+                color = browns[Math.floor(Math.random() * browns.length)];
+                type = 'bar';
+                size = Math.random() * 20 + 15; // Bigger bars
+            } else {
+                // Colorful Candies (Gems/M&Ms)
+                const h = Math.random() * 360;
+                color = `hsl(${h}, 100%, 50%)`; // Bright saturated colors
+                type = 'candy';
+                size = Math.random() * 10 + 8; // Small candies
+            }
+
+            particles.push({
+                x: window.innerWidth / 2 + (Math.random() - 0.5) * 20, // Center burst
+                y: window.innerHeight / 2, // From Cake Position (approx center)
+                vx: (Math.random() - 0.5) * 30, // Explosion outward
+                vy: (Math.random() - 0.5) * 30,
+                color: color,
+                size: size,
+                life: 3.0, // Last longer
+                type: type,
+                img: ParticleCache.get(type, color, size)
+            });
+        }
+
+        if (!isAnimating) {
+            isAnimating = true;
+            animateParticles();
+        }
+    }
+
+    // Surprise 4: Pink/Red Theme (Optimized)
+    function fireHearts() {
+        if (!ctx) return;
+        // Batch creation
+        for (let i = 0; i < 40; i++) {
+            const h = Math.random() * 60 + 330; // 330-360 (Red/Pink)
+            const color = `hsl(${h}, 100%, 60%)`;
+            const size = Math.random() * 20 + 10;
+
+            particles.push({
+                x: window.innerWidth / 2 + (Math.random() - 0.5) * 50, // Tighter source
+                y: window.innerHeight - 20,
+                vx: (Math.random() - 0.5) * 20,
+                vy: -Math.random() * 20 - 10, // Faster pop
+                color: color,
+                size: size,
+                life: 2.0,
+                type: 'heart',
+                img: ParticleCache.get('heart', color, size) // Cache immediately
+            });
+        }
+        if (!isAnimating) {
+            isAnimating = true;
+            animateParticles();
+        }
+    }
+
+    // Surprise 3: God Level (Full Spectrum + Sparkles)
+    window.fireGodLevelHearts = function () {
+        if (!ctx) return;
+
+        // Massive burst
+        for (let i = 0; i < 60; i++) {
+            const h = Math.random() * 360; // Rainbow
+            const color = `hsl(${h}, 100%, 60%)`;
+            const size = Math.random() * 25 + 15; // Bigger
+
+            particles.push({
+                x: window.innerWidth / 2, // Center explosion
+                y: window.innerHeight - 20,
+                vx: (Math.random() - 0.5) * 30, // Wider spread
+                vy: -Math.random() * 25 - 5,
+                color: color,
+                size: size,
+                life: 2.5,
+                type: 'heart',
+                img: ParticleCache.get('heart', color, size)
+            });
+
+            // Add sparkles
+            if (i % 3 === 0) {
+                particles.push({
+                    x: window.innerWidth / 2,
+                    y: window.innerHeight - 20,
+                    vx: (Math.random() - 0.5) * 40,
+                    vy: -Math.random() * 30,
+                    color: '#fff',
+                    size: Math.random() * 5 + 2,
+                    life: 1.5,
+                    type: 'sparkle',
+                    img: ParticleCache.get('sparkle', '#fff', Math.random() * 5 + 2)
+                });
+            }
+        }
+        if (!isAnimating) {
+            isAnimating = true;
+            animateParticles();
+        }
+    };
+
+    function animateParticles() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        let alive = false;
+        // Loop backwards for safe removal
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.life -= 0.015; // Slightly faster fade
+
+            if (p.life > 0) {
+                alive = true;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.4; // Gravity
+
+                // Opacity handling
+                ctx.globalAlpha = p.life > 1 ? 1 : p.life;
+
+                // PRE-RENDERED DRAWING (FAST)
+                if (p.img) {
+                    ctx.drawImage(p.img, p.x - p.img.width / 2, p.y - p.img.height / 2);
+                }
+
+            } else {
+                particles.splice(i, 1);
+            }
+        }
+
+        if (alive) {
+            requestAnimationFrame(animateParticles);
+        } else {
+            isAnimating = false;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
     }
 });
